@@ -1,5 +1,3 @@
-# inNative Runtime
-
 **inNative** is a cross-platform [WebAssembly](https://webassembly.org/) implementation, which can be embedded inside your program, or installed as a stand-alone runtime. It compiles webassembly modules into C binaries that can be linked as static or dynamic libraries and accessed through a simple C interface. While inNative is standards compliant, it provides you with options to tweak what parts of the standard you want to enforce, allowing you to specify just how sandboxed (or not) the resulting webassembly binaries are. This allows inNative to either **safely execute sandboxed webassembly** inside a host program, or compile modules that **call kernel functions** just like a native program.
 
 ## [Quick Start Guide]()
