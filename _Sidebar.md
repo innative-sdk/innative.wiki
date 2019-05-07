@@ -8,7 +8,7 @@
   * [[Local Dynamic Embedding]]
   * [[External Dynamic Embedding]]
 * **Compile**
-  * [[Compile C++|Compile C++ with CMake]]
+  * [[Compile C++|Compile C++ with clang]]
 * **Tooling**
   * [[inNative Command Line]]
   * [[inNative Tests]]
