@@ -5,7 +5,7 @@
   * Local Dynamic Embedding
   * External Dynamic Embedding
 * **Compile**
-  * Compile C++ using `wasm_malloc.c`
+  * Compile C++
 * **Tooling**
   * inNative Command Line
   * inNative Tests
