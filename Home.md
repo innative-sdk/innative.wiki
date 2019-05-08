@@ -9,7 +9,7 @@ The runtime is very adaptable, and there are many ways to integrate it into your
 ### Install
 * [[Build From Source]]
 * [[Install the SDK]]
-* [[Install the Redistributable archive]]
+* [[Install the Redistributable Package]]
 
 ### Embed
 * [[Static Embedding]]
@@ -17,7 +17,7 @@ The runtime is very adaptable, and there are many ways to integrate it into your
 * [[External Dynamic Embedding]]
 
 ### Compile
-* [[Compiling C++ using clang]]
+* [[Compile C++ using clang]]
 
 ## Tooling
 While the inNative runtime itself is all that's required to build webassembly modules, the SDK comes with several tools designed to make your life easier.
