@@ -15,10 +15,10 @@ If the compiler finds a start function in two different modules, verification wi
 Each option is case-sensitive, and is separated from it's parameter by a space, e.g. `-f debug`.
 
 ## `-r` Run Immediately
-If this is specified, the command line will immediately execute the resulting webassembly binary after it has been compiled. This cannot be specified at the same time as `-f LIBRARY`, because you can't execute a library. You also cannot specify any command line arguments to pass to the resulting webassembly binary, because webassembly does not understand command line options.
+If this is specified, the command line will immediately execute the resulting webassembly binary after it has been compiled by loading it into the current process and calling the start function (it will not start a new process). This cannot be specified at the same time as `-f LIBRARY`, because you can't execute a library. You also cannot specify any command line arguments to pass to the resulting webassembly binary, because webassembly does not understand command line options.
 
 ## `-l` Link Library
-This links a `.a` or `.lib` static library with the resulting webassembly binary during the link process (after the webassembly names [have been mangled]()). inNative always links an [internal platform implementation]() to your webassembly binary that knows how to allocate memory on your target system, but you can use this option to expose additional C functions to your webassembly code, or provide an API that mods can link to.
+This links a `.a` or `.lib` static library with the resulting webassembly binary during the link process (after the webassembly names [[have been mangled|inNative Name Mangling]]). inNative always links an [[internal platform implementation|inNative Default Environment]] to your webassembly binary that knows how to allocate memory on your target system, but you can use this option to expose additional C functions to your webassembly code, or provide an API that mods can link to.
 
 ## `-L` Link Shared Library (Linux)
 This is a linux-specific option for linking shared libraries at compile time. Unlike windows, which always provides a corresponding `.lib` file for every `.dll`, linux directly links `.so` files at link time. This passes the `.so` files to the linker using the `-l` option.
@@ -49,7 +49,7 @@ Attempts to compile the modules in parallel as much as possible. Experimental an
 Adds debugging information to the webassembly module, which may include producing a `.pdb` file in addition to the normal output, depending on platform. Currently, this will only produce meaningful debug output for `.wat` and `.wast` files, as inNative can't automatically deserialize webassembly yet. To manually deserialize a `.wasm` file, use the `-s` option detailed below.
 
 #### `LIBRARY`
-Specifies that the result should be a dynamic library instead of an executable. Any start function will be ignored, and the resulting `DLL` or `.so` file will export **all** symbols that are exported from all the modules being compiled. These symbol names [will be mangled](), but can be accessed from C if you know the resulting mangled name.
+Specifies that the result should be a dynamic library instead of an executable. Any start function will be ignored, and the resulting `DLL` or `.so` file will export **all** symbols that are exported from all the modules being compiled. These symbol names [[will be mangled|inNative Name Mangling]], but can be accessed from C if you know the resulting mangled name.
 
 You cannot specify the `-r` option if this flag is specified. This does not produce a static library because the dynamic library performs initialization and cleanup of global variables when loaded and unloaded. If you know what you're doing, you can perform this initialization yourself by specifying `NOINIT`, detailed below.
 
