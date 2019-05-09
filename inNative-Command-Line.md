@@ -37,10 +37,31 @@ Example: `innative-cmd ../extern.wasm -f STRICT DEBUG NOINIT -r`
 These are behavioral flags that change the binary, the symbol information, or the level of isolation.
 
 #### `STRICT`
-Enables every single check and behavioral quirk that the webassembly standard demands, producing a webassembly binary that is entirely standards compliant.
+Enables every single check and behavioral quirk that the webassembly standard demands, producing a webassembly binary that is entirely standards compliant. Equivalent to: `CHECK_STACK_OVERFLOW` | `CHECK_FLOAT_TRUNC` | `CHECK_MEMORY_ACCESS` | `CHECK_INDIRECT_CALL` | `DISABLE_TAIL_CALL` | `CHECK_INT_DIVISION` | `WHITELIST`
 
 #### `SANDBOX`
-Enables only checks that are necessary to safely isolate a webassembly module, which means tail calls are allowed and certain overflow checks are no longer performed. Ensures a safe sandbox, but won't pass the standard webassembly tests.
+Enables only checks that are necessary to safely isolate a webassembly module, which means tail calls are allowed and certain overflow checks are no longer performed. Ensures a safe sandbox, but won't pass the standard webassembly tests. Equivalent to: `CHECK_STACK_OVERFLOW` | `CHECK_MEMORY_ACCESS` | `CHECK_INDIRECT_CALL` | `WHITELIST`
+
+#### `WHITELIST`
+Enables the C function whitelist. If the whitelist is not enabled, the webassembly module will be able to call any C function that it is linked to, which includes *all kernel functions* on windows, because it is compiled against `kernel32.dll`. Enabling the whitelist without providing a list of functions will effectively prevent the webassembly module from calling any external C function. Use the `-w` option to add C functions to the whitelist.
+
+#### `CHECK_STACK_OVERFLOW`
+Some platforms, like windows, always require a stack probe if there is any possibility of skipping the stack guard page. This option ensures that a stack probe is always done, even on linux, if a large amount of stack space is requested. This is critical for sandboxing, because otherwise the stack overflow can be used to break out of the program memory space.
+
+#### `CHECK_FLOAT_TRUNC`
+This forces a trap if any floating point truncation to an integer would overflow or underflow the integer due to precision issues. For example, a 64-bit float can accurate hold 52-bit integers with no precision loss, but if you truncate this 64-bit float into a 32-bit integer, the result could potentially overflow the 32-bit integer. 
+
+#### `CHECK_MEMORY_ACCESS`
+This inserts memory bounds checks on all load and store operations, which is critical for sandboxing applications, but comes at a significant performance cost. Some of these checks can be simplified for certain platforms - 32-bit linear memories on a 64-bit machine only require a single instruction plus a jump, whereas a 64-bit linear memory on a 64-bit platform requires five instructions and a jump.
+
+#### `CHECK_INDIRECT_CALL`
+This inserts a check that verifies the expected type of the indirect function call matches the actual type of the function that is about to be called. This is required for sandboxing because a function call mismatch can smash the stack, but comes at a small performance cost.
+
+#### `CHECK_INT_DIVISION`
+Integer division is not actually guaranteed to throw a trap on most hardware, and is considered undefined behavior by LLVM, which can affect optimizations. The webassembly standard requires that division by zero always throws a trap, so this inserts checks for both division by zero and MAX_INT overflow edge cases.
+
+#### `DISABLE_TAIL_CALL`
+The webassembly standard currently does not allow tail calls to prevent stack overflows from turning into endless loops that lock up a web browser. This option is provided purely for compatibility with the standard. 
 
 #### `MULTITHREADED`
 Attempts to compile the modules in parallel as much as possible. Experimental and doesn't always produce much of a speedup at the moment.
