@@ -116,10 +116,27 @@ A function with a blank module name is _always_ considered a C function, as it i
 Serializes all `.wasm` modules specified into `.wat` files. If you only specify 1 `.wasm` file, you can use the `-o` option to override the output file. You can use this to generate `.wat` files from `.wasm` files that inNative can attach debugging information to. The serializer will attempt to preserve any Name Section debugging information contained in the `.wasm` file.
 
 ## `-w` Add Whitelist Entry
+This adds an entry to the environment whitelist, which allows an external C function to be accessed by webassembly. To add a traditional C function, simply add it's name:
+
+`-w your_c_function`
+
+To add a C function that pretends to be from a webassembly module, ensure that it is named correctly according to [[Name Mangling|inNative Name Mangling]]. Then, add both the module name and the function name:
+
+`-w your_module:your_function`
+
+To add multiple whitelist entries, simply specify the `-w` option multiple times.
+
 ## `-c` Compile LLVM to Webassembly
 This is a helper function that lets you manually compile LLVM IR files to webassembly, in case you don't have access to an up-to-date version of LLVM. When this option is specified, the command line assumes that all input files are actually LLVM IR files and merges them all together into a single webassembly module. You can then compile and run the resulting webassembly module, or serialize it using `-s`.
 
 Some stripped down versions of inNative probably won't contain the LLVM IR -> webassembly compiler, and so this option won't work with those runtimes. It will always work with the developer SDK.
+
+## `-g` Generate Loader
+**[WINDOWS ONLY]**
+
+Instead of immediately compiling the inputs to a native binary, the command line will look for `innative-loader.exe`, create a new copy (which can be specified using the output file option), and add all webassembly modules, library embeddings, whitelist entries, and flags to it. When run, the resulting EXE will dynamically look for an installed runtime, and use it to compile and run the webassembly modules on-demand. While not included in the SDK, it is possible to compile a loader that has a version of the runtime embedded inside it instead.
+
+This currently only works on windows and is mostly an experiment with creating a generic executable that compiles webassembly on-demand.
 
 ## `-i` Install Runtime
 Installs the current runtime to the system, registering the version number and updating shortcuts.
