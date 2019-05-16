@@ -4,6 +4,9 @@ The innative command line gives you access to an installed runtime's functionali
 
 Example usage: `innative-cmd test.wat -f o3 -r`
 
+### Current Issues
+* [32-bit windows linker fails](https://github.com/innative-sdk/innative/issues/8)
+
 # File Type Behaviors
 The command-line assumes both `.wat` and `.wasm` files define a single webassembly module, but can only generate useful debugging information from a `.wat` file (the runtime is not yet capable of automatically serializing binary files for debugging purposes).
 
