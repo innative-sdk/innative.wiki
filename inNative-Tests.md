@@ -12,6 +12,9 @@ The benchmarks return the number of **microseconds** that it took each function 
 
 To run all tests, simply run `innative-test` with no arguments on any platform. It will be included in the [[SDK|Install The SDK]], but is absent from the [[redistributable|Install the Redistributable]], and is usually statically linked to whatever version of the runtime it's associated with. The test harness also accepts a few command line options.
 
+### Current Issues
+* [Dynamically Linked Tests fail on Windows](https://github.com/innative-sdk/innative/issues/11)
+
 ## Command Line Options
 ### `-v` Enable Verbose Logging
 This turns on verbose logging for all tests being run, which is intended for debugging. This will often result in a huge amount of logs, so don't turn this on unless it is necessary.
