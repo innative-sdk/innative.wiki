@@ -25,10 +25,10 @@ While the inNative runtime itself is all that's required to build webassembly mo
 
 * [[inNative Command Line]]
 * [[inNative Tests]]
-* [[inNative Loader]]
+* [[inNative Default Environment]]
 
 ## Extensions
 inNative provides a standards-compliant webassembly environment, but also allows for extensive customization, and includes some non-standard built-in functions to make life easier for native webassembly modules.
 
-* [[Intrinsics]]
+* [[Helper Functions]]
 * [[Fake cref Type]]
