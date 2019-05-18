@@ -113,3 +113,10 @@ Example:
   )
 )
 ```
+
+***
+```wasm
+(import "" "_innative_trap" (func $trap))
+```
+
+This function simply forces a trap instruction to be generated, in the same way a WebAssembly trap would generate the instruction (which is usually an illegal instruction that triggers `SIGILL` on x86).
