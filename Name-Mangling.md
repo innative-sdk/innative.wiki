@@ -52,7 +52,7 @@ Here is an example of declaring windows functions exposed through the `sys` modu
 )
 ```
 
-Even though the module name here is `sys!STD`, the mangled name would still resolve to just `GetStdHandle`. If your C functions are accessed with a blank module name, simply put the calling convention by itself - it will still resolve correctly, because the calling convention is stripped from the module name before any linking occurs.
+Even though the module name here is `sys!STD`, the mangled name would still resolve to just `GetStdHandle`, because the calling convention is first removed, resulting in a `sys` module name, which is then determined as the environment module name, which resolves to a blank module name. If your C functions are accessed with a blank module name, simply put the calling convention by itself - it will still resolve correctly, because the calling convention is stripped from the module name before any linking occurs.
 
 ```wasm
 (module
