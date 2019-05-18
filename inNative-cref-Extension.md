@@ -43,4 +43,4 @@ We change our pointer parameters from `i64` to `cref` and simply remove our call
 
 It's important to note that the final parameter must be a null pointer, which **cannot be represented by `cref`**. Instead, we keep it as an `i64` and pass in 0. If your pointer has a chance of being null, you'll have to make a null check and conditionally call `_innative_to_c`, because WebAssembly has no null reference (yet).
 
-We also changed `GetStdHandle` to return a `cref` pointer, but `this must remain an opaque pointer`. We simply take this pointer and pass it unmodified into the `WriteConsoleA` method. If we had attempted to store it into an integer, it would have failed. If you need to transform a C pointer back into a WebAssembly offset, you must use `_innative_from_c`.
+We also changed `GetStdHandle` to return a `cref` pointer, but *this must remain an opaque pointer*. We simply take this pointer and pass it unmodified into the `WriteConsoleA` method. If we had attempted to store it into an integer, it would have failed. If you need to transform a C pointer back into a WebAssembly offset, you must use `_innative_from_c`.
