@@ -32,3 +32,31 @@ Name mangling for simple function names is easy, but WebAssembly allows **arbitr
 
 ## Unicode
 Webassembly requires all strings be valid `UTF8` encoded strings, which means all unicode characters will manifest as high ascii characters in the range 128-255. As a result, unicode characters are simply all encoded as hexadecimals.
+
+## Calling Conventions
+WebAssembly doesn't understand calling conventions, but they are sometimes required to properly call into certain libraries. The Windows kernel requires all functions use the special `__stdcall` calling convention. inNative encodes calling conventions into the **module name** by using a `!` separator. It will only perform this check for external C functions - all WebAssembly functions use standard calling conventions even if you use the `!` syntax. The calling convention codes are listed below (capitalization doesn't matter):
+
+* `!C` - `__cdecl` (default)
+* `!STD` - `__stdcall`
+* `!JS` - JavaScript calling convention
+* `!GHC` - Calling convention used by Haskell's GHC compiler
+* `!SWIFT` - Calling convention for Swift
+* `!HiPE` - Calling convention for HiPE
+
+Here is an example of declaring windows functions exposed through the `sys` module.
+
+```wasm
+(module
+  (import "sys!STD" "GetStdHandle" (func $getstdhandle (param i32) (result cref)))
+  (import "sys!STD" "WriteConsoleA" (func $writeconsole (param cref cref i32 cref i64) (result i32)))
+)
+```
+
+Even though the module name here is `sys!STD`, the mangled name would still resolve to just `GetStdHandle`. If your C functions are accessed with a blank module name, simply put the calling convention by itself - it will still resolve correctly, because the calling convention is stripped from the module name before any linking occurs.
+
+```wasm
+(module
+  (import "!STD" "GetStdHandle" (func $getstdhandle (param i32) (result cref)))
+  (import "!STD" "WriteConsoleA" (func $writeconsole (param cref cref i32 cref i64) (result i32)))
+)
+```
