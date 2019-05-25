@@ -9,7 +9,7 @@ The runtime is very adaptable, and there are many ways to integrate it into your
 ### Install
 * [[Build From Source]]
 * [[Install the SDK]]
-* [[Install the Redistributable Package]]
+* [[Install the Runtime Package]]
 
 ### Embed
 * [[Static Embedding]]
@@ -17,7 +17,7 @@ The runtime is very adaptable, and there are many ways to integrate it into your
 * [[External Dynamic Embedding]]
 
 ### Compile
-* [[Compile C++ using clang]]
+* [[Compile C++ with clang]]
 * [[Extend inNative for other platforms]]
 
 ## Tooling
@@ -25,7 +25,7 @@ While the inNative runtime itself is all that's required to build webassembly mo
 
 * [[inNative Command Line]]
 * [[inNative Tests]]
-* [[inNative Default Environment]]
+* [[Default Environment]]
 
 ## Extensions
 inNative provides a standards-compliant webassembly environment, but also allows for extensive customization, and includes some non-standard built-in functions to make life easier for native webassembly modules.
