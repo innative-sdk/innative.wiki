@@ -140,5 +140,84 @@ Destroys an environment and safely deconstructs all it's caches and memory alloc
 ## Static Functions
 These functions are not part of the official External API, but can be accessed when statically linking or embedding the runtime. They are mostly used by inNative tools for specialized operations that most normal programs don't need to worry about.
 
+***
+```
+IN_COMPILER_DLLEXPORT extern int innative_compile_script(const uint8_t* data, size_t sz, Environment* env, bool always_compile, const char* output);
+```
+* **data**: Either a pointer to the script in memory, or a UTF8 encoded null-terminated string pointing to a file that contains the script.
+* **sz**: The length of the memory that the data pointer points to, or zero if the data pointer is actually a UTF8 encoded null terminated string.
+* **env**: The environment to execute the script with. This environment can potentially be modified by the script being executed.
+* **always_compile**: By default, this function only performs a compilation when necessary to call a function. If this is set to true,
+       all modules are compiled even if no function inside them is called.
+* **output**: Sets the output directory where compilation results should be stored. Intermediate results will still be in env->objpath
+* **Returns** an IN_ERROR error code as an integer, or ERR_SUCCESS (0) if it succeeds.
+
+Compiles and executes a .wast script using the given environment. This execution will modify the environment and add all modules referenced in the script according to the registration rules.
+
+***
+```
+IN_COMPILER_DLLEXPORT extern int innative_serialize_module(const Environment* env, size_t m, const char* out);
+```
+* **env**: The environment that contains the module that will be serialized.
+* **m**: The index of the in the given environment that will be serialized.
+* **out**: The path to the output file that will contain the serialized result.
+* **Returns** an IN_ERROR error code as an integer, or ERR_SUCCESS (0) if it succeeds.
+
+Serializes the 'm'th module in the given environment into the provided output file.
+
+***
+```
+IN_COMPILER_DLLEXPORT extern void innative_set_work_dir_to_bin(const char* arg0);
+```
+* **arg**:0 the first argument sent to the program. Used to determine binary location on POSIX systems.
+* **Returns nothing**
+Convenience function that sets the working directory to the executable's root directory.
+
+***
+```
+IN_COMPILER_DLLEXPORT extern int innative_install(const char* arg0, bool full);
+```
+* **arg**:0 the first argument sent to the program. Used to determine binary location on POSIX systems.
+* **full**: On windows, performs a "full" installation, which associates the runtime with .wat/.wast/.wasm files.
+* **Returns** an IN_ERROR error code as an integer, or ERR_SUCCESS (0) if it succeeds.
+
+Installs this runtime, usually only called by innative-cmd, which makes assumptions about file locations.
+
+***
+```
+IN_COMPILER_DLLEXPORT extern int innative_uninstall();
+```
+* **Returns** an IN_ERROR error code as an integer, or ERR_SUCCESS (0) if it succeeds.
+Uninstalls whatever runtime version this is from the operating system.
+
+***
+```
+IN_COMPILER_DLLEXPORT extern const char* innative_type_encoding_string(int type_encoding);
+```
+* **error_code**: The TYPE_ENCODING value to get the string representation of.
+* **Returns** a string representation of the type encoding, or NULL if it fails.
+Returns the string representation of a TYPE_ENCODING enumeration, or NULL if the lookup fails. Useful for debuggers.
+
+***
+```
+IN_COMPILER_DLLEXPORT extern const char* innative_error_string(int error_code);
+```
+* **error_code**: The IN_ERROR code to get the string representation of.
+* **Returns** a string representation of the error code, or NULL if it fails.
+Returns the string representation of an IN_ERROR enumeration, or NULL if the lookup fails. Useful for debuggers.
+
+***
+```
+IN_COMPILER_DLLEXPORT extern int innative_compile_llvm(const char** files, size_t n, int flags, const char* out, FILE* log);
+```
+* **files**: An array of UTF8 file paths to compile.
+* **n**: The length of the 'files' array.
+* **flags**: Environment flags to compile with. This is mostly used to set the ENV_LIBRARY flag in case this should be a shared library.
+* **out**: The output file that will store the compilation result.
+* **log**: A C FILE* stream that should be used for logging errors or warnings.
+* **Returns** an IN_ERROR error code as an integer, or ERR_SUCCESS (0) if it succeeds.
+
+Performs a reverse compilation of LLVM IR into WebAssembly using the built-in LLVM version in this runtime.
+
 ## Data Structures
 This is a list of the external data structures used by the API, with instructions on how they work.
