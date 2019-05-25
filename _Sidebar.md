@@ -2,7 +2,7 @@
 * **Install**
   * [[Build From Source]]
   * [[Install the SDK]]
-  * [[Install the Redistributable|Install the Redistributable Package]]
+  * [[Install the Runtime]]
 * **Embed**
   * [[Static Embedding]]
   * [[Local Dynamic Embedding]]
@@ -10,6 +10,6 @@
 * **Compile**
   * [[Compile C++|Compile C++ with clang]]
 * **Tooling**
-  * [[inNative Command Line]]
+  * [[Command Line]]
   * [[inNative Tests]]
-  * [[inNative Default Environment]]
+  * [[Default Environment]]
