@@ -13,12 +13,13 @@ The runtime is very adaptable, and there are many ways to integrate it into your
 
 ### Embed
 * [[Static Embedding]]
-* [[Local Dynamic Embedding]]
-* [[External Dynamic Embedding]]
+* [[Static Shared Embedding]]
+* [[Dynamic Shared Embedding]]
 
 ### Compile
 * [[Compile C++ with clang]]
 * [[Create Custom Environments]]
+* [[Incremental Compilation]]
 
 ## Tooling
 While the inNative runtime itself is all that's required to build WebAssembly modules, the SDK comes with several tools designed to make your life easier.
@@ -39,3 +40,4 @@ These pages provide in-depth documentation on the inNative external API and inte
 * [[External API]]
 * [[inNative Flags]]
 * [[Name Mangling]]
+* [[Module Naming Resolution]]
