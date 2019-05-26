@@ -5,11 +5,18 @@
   * [[Install the Runtime|Install the Runtime Package]]
 * **Embed**
   * [[Static Embedding]]
-  * [[Local Dynamic Embedding]]
-  * [[External Dynamic Embedding]]
+  * [[Static Shared Embedding]]
+  * [[Dynamic Shared Embedding]]
 * **Compile**
   * [[Compile C++|Compile C++ with clang]]
+  * [[Custom Environments|Create Custom Environments]]
+  * [[Incremental Compilation]]
 * **Tooling**
   * [[Command Line]]
   * [[inNative Tests]]
   * [[Default Environment]]
+* **Advanced**
+  * [[External API]]
+  * [[inNative Flags]]
+  * [[Name Mangling]]
+  * [[Module Naming|Module Naming Resolution]]
