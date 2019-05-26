@@ -57,17 +57,40 @@ Specifies that the result should be a dynamic library instead of an executable. 
 
 You cannot specify the `-r` option if this flag is specified. This does not produce a static library because the dynamic library performs initialization and cleanup of global variables when loaded and unloaded. If you know what you're doing, you can perform this initialization yourself by specifying `NOINIT`, detailed below.
 
-### `ENV_LLVM`
+### `ENV_EMIT_LLVM`
 #### Command Line: `LLVM`
 Outputs a `.llvm` file in the target output directory for each module being compiled that outputs the optimized, final LLVM IR that is compiled to machine code. This can be used to investigate compiler bugs or unexpected behavior. 
 
-### `ENV_HOMOGENIZE`
+### `ENV_HOMOGENIZE_FUNCTIONS`
 #### Command Line: `HOMOGENIZE`
 When testing, due to C++ not being able to dynamically generate calling conventions, it is useful to "homogenize" all functions to always return `i64` and transform every single parameter into an `i64` parameter. This makes it easier to generate function pointers for the test harness. This may be useful for game scripting APIs in certain contexts, but in most cases is unnecessary and simply adds overhead.
 
-### `ENV_NOINIT`
+### `ENV_NO_INIT`
 #### Command Line: `NOINIT`
 Normally, inNative will create a dynamic library that automatically calls it's initialization function when it is loaded into memory, using the operating system's global initialization handles, and free it's global resources when it is unloaded. However, a game may want more precise control over when a WebAssembly module is actually instantiated or freed, and may want the option of freeing and re-instantiating the module without having to unload it from memory. To prevent the initialization and cleanup functions from being automatically called, use this flag, but be sure you call them from your code correctly.
+
+In following example, `IN_Entrypoint`, `IN_INIT_FUNCTION` and `IN_EXIT_FUNCTION` are all defined in `innative/export.h`.
+```cpp
+void* assembly = (*exports.LoadAssembly)("your_assembly"); // Load the assembly
+if(assembly != NULL)
+{
+  // Load the initialization function (which will call the start function, if there is one)
+  IN_Entrypoint start = (*exports.LoadFunction)(assembly, 0, IN_INIT_FUNCTION);
+  // Load the cleanup function
+  IN_Entrypoint exit = (*exports.LoadFunction)(assembly, 0, IN_EXIT_FUNCTION);
+
+  if(start != NULL)
+  {
+    (*start)();
+    // Perform any necessary program logic here before calling the cleanup function
+    if(exit != NULL)
+      (*exit)();
+  }
+
+  // Release the assembly after calling the cleanup function
+  (*exports.FreeAssembly)(assembly);
+}
+```
 
 ## Optimization Flags
 These flags control how much optimization is performed on the LLVM IR before it is compiled to machine code. All the `O0`/`O1`/`O2`/`O3`/`Os` options are mutually exclusive, but can be paired with the `FASTMATH` option, which is separate. Enabling optimization levels above `O0` can make debugging unreliable or completely impossible. Some optimizations (like `FASTMATH`) will violate a strict interpretation of the WebAssembly standard.
@@ -92,7 +115,7 @@ Performs every imaginable optimization that can be safely done without compromis
 #### Command Line: `Os` 
 Optimizes for code size, rather than speed, attempting to minimize the resulting executable size as much as possible.
 
-### `ENV_OPTIMIZE_FASTMATH` Enable fastmath flags
+### `ENV_OPTIMIZE_FAST_MATH` Enable fastmath flags
 #### Command Line: `FASTMATH` 
 Enables unsafe floating point optimizations that violate the webassembly standard's precision guarantees. If you don't care about precision, these can make things go very, very fast, but watch out for unintended consequences. This applies fastmath to **all** floating point operations in the entire module. If you only want some operations to be fast, you should make a separate library and link it into your main executable.
 
