@@ -116,6 +116,13 @@ Example:
 
 ***
 ```wasm
+(import "" "_innative_funcptr" (func $funcptr (param i32) (result i64)))
+```
+
+This function returns a raw C function pointer to the given *function index*. It's important to remember that WebAssembly function indexes include imported functions. The returned pointer is returned as a 64-bit integer that can be passed to a C function that expects a function pointer. The calling convention of the function is preserved. The function index is a 32-bit integer (since WebAssembly function indexes are themselves 32-bit). Because this works with imported functions, it can be used to get the function pointer to a C function.
+
+***
+```wasm
 (import "" "_innative_trap" (func $trap))
 ```
 
