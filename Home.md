@@ -18,7 +18,7 @@ The runtime is very adaptable, and there are many ways to integrate it into your
 
 ### Compile
 * [[Compile C++ with clang]]
-* [[Extend inNative for other platforms]]
+* [[Create Custom Environments]]
 
 ## Tooling
 While the inNative runtime itself is all that's required to build WebAssembly modules, the SDK comes with several tools designed to make your life easier.
@@ -32,3 +32,10 @@ inNative provides a standards-compliant WebAssembly environment, but also allows
 
 * [[Helper Functions]]
 * [[inNative cref Extension]]
+
+## Advanced
+These pages provide in-depth documentation on the inNative external API and internal functions.
+
+* [[External API]]
+* [[inNative Flags]]
+* [[Name Mangling]]
