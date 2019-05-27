@@ -1,9 +1,9 @@
-The instructions for installing and setting up the SDK are platform-specific, but once you have everything configured, it's all the same code. This assumes you are adding inNative to an **existing project**, and you have at least some knowledge about C++. If you just want to compile webassembly, ignore this guide and simply [install the runtime](https://github.com/innative-sdk/innative/releases/download/v0.1.0) and follow the instructions for the [[inNative Command Line|Command Line]] tool.
+The instructions for [installing](https://github.com/innative-sdk/innative/releases/tag/v0.1.0) and setting up the SDK are platform-specific, but once you have everything configured, it's all the same code. This assumes you are adding inNative to an **existing project**, and you have at least some knowledge about C++. If you just want to compile webassembly, ignore this guide and simply [install the runtime](https://github.com/innative-sdk/innative/releases/tag/v0.1.0) and follow the instructions for the [[inNative Command Line|Command Line]] tool.
 
 For each platform, you will need to decide if you want to link a static library, statically link to the shared library, or dynamically link to the shared library. For embedding purposes, it's almost always better to simply link the static library, but if you are sharing the runtime between multiple binaries, it might make sense to statically link the DLL. You should only dynamically link to the runtime if space is a serious concern and multiple programs may be relying on the runtime.
 
 ## Windows
-Either [download](https://github.com/innative-sdk/innative/releases/download/v0.1.0) the windows SDK and extract it or run the installer. Find the folder you extracted or installed it to and open the `bin` directory. Run `.\innative-cmd.exe ..\scripts\test-no-op.wat -f o3` from inside the `bin` folder on the command line (or in powershell) and verify that you get the following output:
+Either [download](https://github.com/innative-sdk/innative/releases/tag/v0.1.0) the windows SDK and extract it or run the installer. Find the folder you extracted or installed it to and open the `bin` directory. Run `.\innative-cmd.exe ..\scripts\test-no-op.wat -f o3` from inside the `bin` folder on the command line (or in powershell) and verify that you get the following output:
 ```
 Successfully built ..\scripts\test-no-op.exe
 ```
@@ -21,7 +21,7 @@ If you are building a DLL that itself depends on inNative, you should consider s
 The expected way to use inNative's dynamic shared library is to use `innative-stub`, which searches the registry for an installed version of the inNative Runtime that most closely matches the version your program uses, then loads it dynamically. The stub is a static library, so add `innative-stub.lib` (and the debug version, `innative-stub-d.lib`) to your Additional Dependencies. You **do not** need to distribute `innative-env.lib` with your project if you are dynamically linking to the runtime. For alternative ways of dynamically loading the runtime, see [[Dynamic Shared Embedding]]. Otherwise, skip down to **Setting Up The Environment**.
 
 ## Linux
-[Download](https://github.com/innative-sdk/innative/releases/download/v0.1.0) (or install) the POSIX SDK into an empty directory and open the `bin` folder. Run `./innative-cmd ../scripts/test-no-op.wat -f o3` from inside the `bin` folder on the command line and verify that you get the following output:
+[Download](https://github.com/innative-sdk/innative/releases/tag/v0.1.0) (or install) the POSIX SDK into an empty directory and open the `bin` folder. Run `./innative-cmd ../scripts/test-no-op.wat -f o3` from inside the `bin` folder on the command line and verify that you get the following output:
 ```
 Successfully built ../scripts/test-no-op
 ```
