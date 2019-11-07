@@ -22,7 +22,7 @@ Linux has a special `-L` option that tells it to link against a shared library t
 ***
 If you have followed the instructions above, your C functions can now be imported using the basic C import method:
 ```wasm
-(import "" "your_function" (func $yourfunc (return i32)))
+(import "" "your_function" (func $yourfunc (result i32)))
 ```
 
 It's usually a good idea to use the standard C calling convention, but for C functions, you can also use other calling conventions. See [[Name Mangling]] for more details on how to call C functions with unusual calling conventions.
@@ -40,7 +40,7 @@ int64_t your_module_WASM_your_function(int64_t a, double b, float c, int32_t d)
 Once again, make sure you add `extern "C"` if you are working with C++. If you compile a library with this function and add it to the inNative command line when compiling, you will be able to import it into your WebAssembly modules like so:
 
 ```wasm
-(import "your_module" "your_function" (func $functest (param i64 f64 f32 i32) (return i64)))
+(import "your_module" "your_function" (func $functest (param i64 f64 f32 i32) (result i64)))
 ```
 
 However, some restrictions apply: the function **must** have a default C calling convention! If it uses any other calling convention, the behavior is undefined and unsafe. In addition, only 5 types can be used:
