@@ -7,8 +7,8 @@ Environment* CreateEnvironment(unsigned int modules, unsigned int maxthreads, co
 ```
 * **modules**: The number of modules that are expected to be added to the environment - can just be an estimate.
 * **maxthreads**: The maximum number of threads to use for multithreading. 0 defaults to logical cores.
+* **arg0**: The first argument sent to the program. Used to determine binary location on POSIX systems.
 * **Returns** a pointer to a new `Environment` structure, which must be destroyed using `DestroyEnvironment()`.
-
 Creates an environment initialized to default values, which must be destroyed using `DestroyEnvironment()`.
 
 ***
@@ -19,10 +19,20 @@ void AddModule(Environment* env, const void* data, uint64_t size, const char* na
 * **data**: Either a pointer to the module in memory, or a UTF8 encoded null-terminated string pointing to a file that contains the module.
 * **size**: The length of the memory that the data pointer points to, or zero if the data pointer is actually a UTF8 encoded null terminated string.
 * **name**: A name to use for the module. If the module data does not contain a name, this will be used.
-* **err**: A pointer to an integer that recieves an error code should the function fail. Not valid until FinalizeEnvironment() is called.
+* **err**: A pointer to an integer that receives an error code should the function fail. Not valid until FinalizeEnvironment() is called.
 * **Returns Nothing**
 
-Adds a module to an environment. This could happen asyncronously if multithreading is enabled, in which case `err` won't be valid until `FinalizeEnvironment()` is called to resolve all pending module loads.
+Adds a module to an environment. This could happen asynchronously if multithreading is enabled, in which case `err` won't be valid until `FinalizeEnvironment()` is called to resolve all pending module loads.
+
+***
+```cpp
+int AddModuleObject(Environment* env, const Module* m);
+```
+* **env** The environment to modify.
+* **m** The module to add to the environment. This must be a valid Module object or the validation step will fail. The module will be copied into the environment - further modifications to the given module pointer won't affect the environment's internal copy.
+* **Returns** a standard IN_ERROR code, or ERR_SUCCESS if it succeeds.
+
+Adds a prebuilt module object to the environment. This happens synchronously, regardless of multithreading flags.
 
 ***
 ```cpp
@@ -31,10 +41,9 @@ void AddWhitelist (Environment* env, const char* module_name, const char* export
 * **env**: The environment to modify.
 * **module_name**: The name of a module, in case the C function is actually a name-mangled webassembly function. This parameter should be null for standard C functions.
 * **export_name**: The name of the function to add to the whitelist. Must be a valid UTF8 webassembly function name.
-
 * **Returns nothing**
 
-Adds a whitelist entry to the environment. This will only be used if the whitelist is enabled via the flags.
+Adds a whitelist entry to the environment. This will only be used if the whitelist is enabled via the [ENV_WHITELIST flag](https://github.com/innative-sdk/innative/wiki/inNative-Flags#env_whitelist).
 
 ***
 ```cpp
@@ -50,11 +59,30 @@ Adds an embedding to the environment. This is usually a static or shared C libra
 
 ***
 ```cpp
+enum IN_ERROR AddCustomExport(Environment* env, const char* symbol);
+```
+* **env**: The environment to modify.
+* **symbol**: The null-terminated name of the symbol to export.
+* **Returns** a standard IN_ERROR code, or ERR_SUCCESS if it succeeds.
+
+Tells the linker to export the given symbol from the resulting binary.
+
+***
+```cpp
 enum IN_ERROR FinalizeEnvironment(Environment* env);
 ```
 * **env**: The environment to finalize
 * **Returns** a standard IN_ERROR code, or ERR_SUCCESS if it succeeds.
-Finalizes the environment, blocking until all modules have finished loading (in case of any asyncronous loads) and ensures all configuration data is loaded.
+Finalizes the environment, blocking until all modules have finished loading (in case of any asynchronous loads) and ensures all configuration data is loaded.
+
+***
+```cpp
+enum IN_ERROR Validate(Environment* env);
+```
+* **env**: The environment to verify.
+* **Returns** a standard IN_ERROR code, or ERR_SUCCESS if it succeeds.
+
+Validates all the modules in the environment using the current configuration.
 
 ***
 ```cpp
@@ -83,40 +111,6 @@ void FreeAssembly (void* assembly);
 * **Returns nothing**.
 
 Frees a webassembly binary, unloading it from memory and performing any cleanup required.
-
-***
-```cpp
-IN_Entrypoint LoadFunction (void* assembly, const char* module_name, const char* function); // if function is null, loads the entrypoint function
-```
-* **assembly**: A pointer to a webassembly binary loaded by `LoadAssembly()`.
-* **module_name**: The name of the module the function is exported from.
-* **function**: The name of the function.
-* **Returns** an IN_Entrypoint function pointer that must be cast to the correct function signature, or `NULL` if the lookup fails.
-
-Gets a function from a webassembly binary that has been loaded into memory. This function cannot determine the type signature, you must cast it manually to the correct function type. This lookup is **case-sensitive**, but should work for any valid UTF8 identifier exported by a WebAssembly module because the function name is properly [[mangled|Name Mangling]] before the lookup occurs/
-
-***
-```cpp
-IN_Entrypoint LoadTable(void* assembly, const char* module_name, const char* table, varuint32 index);
-```
-* **assembly**: A pointer to a webassembly binary loaded by LoadAssembly.
-* **module_name**: The name of the module the table is exported from.
-* **function**: The name of the table the function pointer belongs to.
-* **index**: The index of the function pointer. This function doesn't know how big the table is, and will go out of bounds if the index is invalid.
-* **Returns** an IN_Entrypoint function pointer that must be cast to the correct function signature, or `NULL` if the lookup fails. Can also return `NULL` if the lookup succeeds but the table entry itself is `NULL`.
-
-Gets a function pointer from a table, given the specified index. This function has no bounds checking and is only safe if you know how many entries the table has.
-
-***
-```cpp
-IRGlobal* LoadGlobal(void* assembly, const char* module_name, const char* export_name);
-```
-* **assembly**: A pointer to a webassembly binary loaded by LoadAssembly.
-* **module_name**: The name of the module the global is exported from.
-* **export_name**: The name of the global that has been exported.
-* **Returns** an `IRGlobal` union that contains the global, or `NULL` if the lookup fails.
-
-Gets a pointer to a global from a webassembly binary loaded by LoadAssembly, which can potentially be modified if it is mutable (but this function cannot determine whether it was intended to be mutable).
 
 ***
 ```cpp
