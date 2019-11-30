@@ -18,7 +18,7 @@
 * **Advanced**
   * [[External API]]
   * [[Metadata API]]
-  * [[Schema Manipulation API]]
+  * [[Schema API|Schema Manipulation API]]
   * [[inNative Flags]]
   * [[Name Mangling]]
   * [[Module Naming|Module Naming Resolution]]
