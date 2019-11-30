@@ -1,4 +1,4 @@
-The inNative External API is what applications call to assemble an environment and compile WebAssembly modules. The functions covered here are acquired using a call to `innative_runtime`, which resolves all the function pointers in an `INExports` struct, either statically or dynamically. This ensures that switching between embedded and dynamic runtimes does not require any code changes. The second part of this page covers the data structures used in the API functions.
+The inNative External API is what applications call to assemble an environment and compile WebAssembly modules. The functions covered here are acquired using a call to `innative_runtime`, which resolves all the function pointers in an `INExports` struct, either statically or dynamically. This ensures that switching between embedded and dynamic runtimes does not require any code changes. In addition to these functions, there is also the [[Metadata API]] and the [[Schema Manipulation API]]. The second part of this page covers the data structures used in the API functions.
 
 ## External Functions
 
@@ -124,6 +124,24 @@ Clears the environment's cached compilation of a given module, or clears the ent
 
 ***
 ```cpp
+const char* GetTypeEncodingString(int type_encoding);
+```
+* **error_code**: The `TYPE_ENCODING` value to get the string representation of.
+* **Returns** a string representation of the type encoding, or `NULL` if it fails.
+
+Returns the string representation of a `TYPE_ENCODING` enumeration, or `NULL` if the lookup fails. Useful for debuggers.
+
+***
+```cpp
+const char* GetErrorString(int error_code);
+```
+* **error_code**: The `IN_ERROR` code to get the string representation of.
+* **Returns** a string representation of the error code, or `NULL` if it fails.
+
+Returns the string representation of an `IN_ERROR` enumeration, or `NULL` if the lookup fails. Useful for debuggers.
+
+***
+```cpp
 void DestroyEnvironment(Environment* env);
 ```
 * **env**: The environment to destroy.
@@ -131,33 +149,21 @@ void DestroyEnvironment(Environment* env);
 
 Destroys an environment and safely deconstructs all it's caches and memory allocations.
 
-## Static Functions
-These functions are not part of the official External API, but can be accessed when statically linking or embedding the runtime. They are mostly used by inNative tools for specialized operations that most normal programs don't need to worry about.
-
 ***
 ```cpp
-IN_COMPILER_DLLEXPORT extern int innative_compile_script(const uint8_t* data, size_t sz, Environment* env, bool always_compile, const char* output);
+int CompileScript(const uint8_t* data, size_t sz, Environment* env, bool always_compile, const char* output);
 ```
 * **data**: Either a pointer to the script in memory, or a UTF8 encoded null-terminated string pointing to a file that contains the script.
 * **sz**: The length of the memory that the data pointer points to, or zero if the data pointer is actually a UTF8 encoded null terminated string.
 * **env**: The environment to execute the script with. This environment can potentially be modified by the script being executed.
-* **always_compile**: By default, this function only performs a compilation when necessary to call a function. If this is set to true,
-       all modules are compiled even if no function inside them is called.
-* **output**: Sets the output directory where compilation results should be stored. Intermediate results will still be in env->objpath
-* **Returns** an IN_ERROR error code as an integer, or ERR_SUCCESS (0) if it succeeds.
+* **always_compile**: By default, this function only performs a compilation when necessary to call a function. If this is set to true, all modules are compiled even if no function inside them is called.
+* **output**: Sets the output directory where compilation results should be stored. Intermediate results will still be in `env->objpath`
+* **Returns** an IN_ERROR error code as an integer, or `ERR_SUCCESS` (0) if it succeeds.
 
 Compiles and executes a .wast script using the given environment. This execution will modify the environment and add all modules referenced in the script according to the registration rules.
 
-***
-```cpp
-IN_COMPILER_DLLEXPORT extern int innative_serialize_module(const Environment* env, size_t m, const char* out);
-```
-* **env**: The environment that contains the module that will be serialized.
-* **m**: The index of the in the given environment that will be serialized.
-* **out**: The path to the output file that will contain the serialized result.
-* **Returns** an IN_ERROR error code as an integer, or ERR_SUCCESS (0) if it succeeds.
-
-Serializes the 'm'th module in the given environment into the provided output file.
+## Static Functions
+These functions are not part of the official External API, but can be accessed when statically linking or embedding the runtime. They are mostly used by inNative tools for specialized operations that most normal programs don't need to worry about.
 
 ***
 ```cpp
@@ -185,24 +191,6 @@ IN_COMPILER_DLLEXPORT extern int innative_uninstall();
 * **Returns** an IN_ERROR error code as an integer, or ERR_SUCCESS (0) if it succeeds.
 
 Uninstalls whatever runtime version this is from the operating system.
-
-***
-```cpp
-IN_COMPILER_DLLEXPORT extern const char* innative_type_encoding_string(int type_encoding);
-```
-* **error_code**: The TYPE_ENCODING value to get the string representation of.
-* **Returns** a string representation of the type encoding, or NULL if it fails.
-
-Returns the string representation of a TYPE_ENCODING enumeration, or NULL if the lookup fails. Useful for debuggers.
-
-***
-```cpp
-IN_COMPILER_DLLEXPORT extern const char* innative_error_string(int error_code);
-```
-* **error_code**: The IN_ERROR code to get the string representation of.
-* **Returns** a string representation of the error code, or NULL if it fails.
-
-Returns the string representation of an IN_ERROR enumeration, or NULL if the lookup fails. Useful for debuggers.
 
 ***
 ```cpp
