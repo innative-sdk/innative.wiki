@@ -1,4 +1,4 @@
-The inNative External API is what applications call to assemble an environment and compile WebAssembly modules. The functions covered here are acquired using a call to `innative_runtime`, which resolves all the function pointers in an `IRExports` struct, either statically or dynamically. This ensures that switching between embedded and dynamic runtimes does not require any code changes. The second part of this page covers the data structures used in the API functions.
+The inNative External API is what applications call to assemble an environment and compile WebAssembly modules. The functions covered here are acquired using a call to `innative_runtime`, which resolves all the function pointers in an `INExports` struct, either statically or dynamically. This ensures that switching between embedded and dynamic runtimes does not require any code changes. The second part of this page covers the data structures used in the API functions.
 
 ## External Functions
 
