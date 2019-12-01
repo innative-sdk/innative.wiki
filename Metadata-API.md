@@ -1,4 +1,4 @@
-In addition to the standard [[External API]], `INExports` also exposes several functions that can query all the metadata for each webassembly module compiled into a binary. This is useful for finding memory locations, globals, or functions that might have been exported, or to bypass the exports entirely.
+In addition to the standard [[External API]], `INExports` also exposes several functions that can query all the metadata for each webassembly module compiled into a binary. This is useful for finding memory locations, globals, or functions that might have been exported, or to bypass the exports entirely. The second half of this page describes the data structures used by the Metadata API.
 
 ## Metadata Functions
 ```cpp
@@ -54,7 +54,7 @@ IN_Entrypoint LoadTableIndex(void* assembly, uint32_t module_index, uint32_t tab
 * **function_index**: The index of the function pointer.
 * **Returns** a generic function pointer that must be cast to the correct function pointer type, or `NULL` if any of the indexes are out of bounds.
 
-Gets a function pointer from a table, given the specified index.
+Gets a function pointer from a table, given the specified index. This function pointer **is not guaranteed to use `_cdecl`**, so be careful about calling it.
 
 ***
 ```cpp
@@ -77,3 +77,48 @@ INGlobal* LoadMemoryIndex(void* assembly, uint32_t module_index, uint32_t memory
 * **Returns** a pointer to a global variable union which contains the memory pointer. This memory pointer can change, so it should be accessed from the global variable, not stored.
 
 Gets a linear memory global at the specified index, or returns `NULL` if the index is out of bounds.
+
+## Data Structures
+This is a list of the external data structures used by the API, with instructions on how they work.
+
+***
+```cpp
+typedef struct IN__TABLE_ENTRY
+{
+  IN_Entrypoint func;
+  varuint32 type;
+} INTableEntry;
+```
+Represents an entry in a webassembly table, which contains a function pointer and a 32-bit tag indicating what type signature it has. This mimics the memory layout of the actual internal buffer used by the module, so you can safely index through it.
+
+***
+```cpp
+typedef union __IN_GLOBAL_TYPE
+{
+  uint32_t i32;
+  uint64_t i64;
+  float f32;
+  double f64;
+  void* memory;
+  INTableEntry* table;
+} INGlobal;
+```
+A pointer to an INGlobal struct is returned when calling any metadata function that returns a global. When dereferencing this pointer, choose the appropriate type that you are trying to access - getting this type wrong may result in an out-of-bounds access. Note that the memory field is itself also a pointer, which is because it is essentially a byte array that must be indexed if you access it. The memory pointer can change if the module's linear memory is resized, so never cache the pointer directly - always access it from the union.
+
+***
+```cpp
+typedef struct IN__MODULE_METADATA
+{
+  const char* name;
+  varuint32 version;
+  varuint32 n_tables;
+  INTableEntry*** tables;
+  varuint32 n_memories;
+  void*** memories;
+  varuint32 n_globals;
+  INGlobal** globals;
+  varuint32 n_functions;
+  IN_Entrypoint* functions;
+} INModuleMetadata;
+```
+This structure contains metadata about a given module. This includes the name, webassembly version, and pointers to internal collections of tables, globals, memories, and functions. The list of functions here are `externalized`, meaning they refer to a `__cdecl` wrapper around each function and are safe to call from C. Some of the function pointers in the array could potentially be `NULL` if they do not have a safe `__cdecl` wrapper. You are encouraged to use the indexing functions instead of directly querying this function when possible, as they do bounds checks for you and know what to do with all the pointer indirections. The exception is the list of functions, which is safe to iterate through like a normal array.
