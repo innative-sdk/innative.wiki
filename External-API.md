@@ -210,20 +210,6 @@ This is a list of the external data structures used by the API, with instruction
 
 ***
 ```cpp
-typedef union __IN_GLOBAL_TYPE
-{
-  uint32_t i32;
-  uint64_t i64;
-  float f32;
-  double f64;
-  void* memory;
-} IRGlobal;
-```
-
-A *pointer* to an `IRGlobal` struct is returned when calling `LoadGlobal`. When dereferencing this pointer, choose the appropriate type that you are trying to access - getting this type wrong may result in an out-of-bounds access. Note that the `memory` field is itself also a pointer, which is because it is essentially a byte array that must be indexed if you access it.
-
-***
-```cpp
 typedef struct __WASM_ENVIRONMENT
 {
   size_t n_modules;
