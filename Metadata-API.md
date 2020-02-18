@@ -78,6 +78,35 @@ INGlobal* LoadMemoryIndex(void* assembly, uint32_t module_index, uint32_t memory
 
 Gets a linear memory global at the specified index, or returns `NULL` if the index is out of bounds.
 
+
+***
+```cpp
+int ReplaceTableFuncPtr(void* assembly, uint32_t module_index, uint32_t table_index, const char* function, IN_Entrypoint replace);
+```
+* **assembly** A pointer to a WebAssembly binary loaded by LoadAssembly.
+* **module_index** The index of the module the table is exported from.
+* **table_index** The index of the table to search through.
+* **function** Name of the exported function to search the table for.
+* **replace** function pointer to another function that should replace the function's table entry.
+* **Returns** 0 if it succeeded, or a negative error code otherwise.
+
+This gets the address of the given exported function, then searches the given table for a matching address. If it finds a match, it replaces that table entry's function pointer with `replace`. This function is intended to be used to set function pointers inside WebAssembly to external host functions. The function you search for should be a placeholder, it's only purpose is to give us something we can use to find the table entry we need to find. Your WebAssembly should look like this:
+```cpp
+__attribute__((visibility("default"))) int replace_me(int a, int b) { return 0; } // exported placeholder
+int (*testfn)(int, int) = &replace_me; // function pointer we want to redirect to a host function
+
+int test(int i, int j) { return (*testfn)(i, j); } // Use the function pointer
+```
+Then the host provides an implementation and replaces it:
+```cpp
+int replacement(int a, int b) { return a + b; }
+
+// ...
+void* assembly = (*_exports.LoadAssembly)("target.dll");
+(*_exports.ReplaceTableFuncPtr)(assembly, 0, 0, "replace_me", (IN_Entrypoint)&replacement);
+// ...
+```
+
 ## Data Structures
 This is a list of the external data structures used by the API, with instructions on how they work.
 
