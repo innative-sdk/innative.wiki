@@ -22,7 +22,7 @@ The script downloads a portable cmake and python3 into the `bin` directory. If y
     msbuild llvm.sln /p:Configuration=Debug
 
 ## Linux
-**Ensure that you have `cmake` and `python` installed**, as the script can't do this for you. Run `build-llvm.sh` if you want to use `make`, or you can run `build-llvm.sh ninja` if you have `ninja` installed to compile LLVM with ninja (you'll still need to use make for inNative). If it was successful, run `make` from the top level source directory to build all inNative projects. If you would rather run the commands yourself or want to adjust the LLVM compilation flags, you can run the steps manually below:
+**Ensure that you have `cmake` and `python` installed**, as the script can't do this for you. Run `build-llvm.sh` if you want to use `make`, or you can run `build-llvm.sh ninja` if you have `ninja` installed to compile LLVM with ninja. If it was successful, run `cmake` on inNative's root directory to create project files for either `make` or `ninja`. **The existing Makefile is *deprecated* and will be removed in a future release!** If you would rather run the commands yourself or want to adjust the LLVM compilation flags, you can run the steps manually below:
  
     #!/bin/bash
     git submodule update --init --recursive
@@ -39,7 +39,7 @@ The script downloads a portable cmake and python3 into the `bin` directory. If y
     ninja
 
 ## Build benchmarks
-The benchmarks are already compiled to webassembly, but if you want to recompile them yourself, you can run `make benchmarks` from the root directory, assuming you have a webassembly-enabled compiler available. If you are on windows, it is recommended you simply use WSL to build the benchmarks.
+The benchmarks are already compiled to webassembly, but if you want to recompile them yourself, you can run `make benchmarks` from the root directory, assuming you have a webassembly-enabled compiler available. Unfortunately the benchmark compilation hasn't been ported to `cmake` yet. If you are on windows, it is recommended you simply use WSL to build the benchmarks.
 
 ## Build Docker Image
 A `Dockerfile` is included in the source that uses a two-stage build process to create an alpine docker image. When assembling a docker image, it is recommended you make a *shallow clone* of the repository (without any submodules) and then run `docker build .` from the root directory, without building anything. Docker will copy the repository and clone the submodules itself, before building both LLVM and inNative, which can take quite some time. Once compiled, inNative will be copied into a fresh alpine image and installed so it is usable from the command line, while the LLVM compilation result will be discarded.
